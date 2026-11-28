@@ -55,10 +55,10 @@ class RobotIO(Node):
     STABLE_SECONDS = 0.3     # giây mô phỏng
     SETTLE_TIMEOUT = 5.0     # chờ thêm sau thời lượng quỹ đạo
 
-    def __init__(self):
+    def __init__(self, *, require_sim_time=True):
         super().__init__("robot_io")
 
-        if not self.get_parameter("use_sim_time").value:
+        if require_sim_time and not self.get_parameter("use_sim_time").value:
             raise RuntimeError("Chạy với --ros-args -p use_sim_time:=true")
 
         assets = Path(os.environ.get(
@@ -95,7 +95,7 @@ class RobotIO(Node):
         )
 
     def now(self):
-        """Thời gian mô phỏng từ đồng hồ ROS, đơn vị giây."""
+        """Thời gian từ đồng hồ ROS của node, đơn vị giây."""
         return self.get_clock().now().nanoseconds * 1e-9
 
     def pump(self):

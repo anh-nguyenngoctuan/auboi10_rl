@@ -46,7 +46,7 @@ Nhiễu và trễ làm thay đổi thông tin policy nhận được. Khối lư
 
 ## 4. Triển khai trên ROS 2 và chọn checkpoint
 
-**Giao tiếp ROS 2.** Node policy nạp checkpoint PPO DR và suy luận một lần ở đầu mỗi pha, độc lập với vòng lặp Gymnasium. Adapter nối Gazebo với các topic của dự án. Khi thay mô phỏng bằng phần cứng, phía cảm biến và đầu gắp cần cung cấp cùng kiểu thông điệp, hệ tọa độ, đơn vị và dấu thời gian.
+**Giao tiếp ROS 2.** Node policy nạp checkpoint PPO DR và suy luận một lần ở đầu mỗi pha, độc lập với vòng lặp Gymnasium. Adapter nối Gazebo với các topic của dự án. Node hỗ trợ đồng hồ hệ thống và tắt nhiễu, trễ giả lập khi dùng đồng hồ này. Khi thay mô phỏng bằng phần cứng, phía cảm biến và đầu gắp cần cung cấp cùng kiểu thông điệp, hệ tọa độ, đơn vị và dấu thời gian.
 
 | Hướng nhìn từ node policy | Topic và kiểu thông điệp |
 |---|---|
@@ -55,7 +55,7 @@ Nhiễu và trễ làm thay đổi thông tin policy nhận được. Khối lư
 | Gửi quỹ đạo | `/arm_controller/joint_trajectory` · `trajectory_msgs/JointTrajectory` |
 | Gửi lệnh và nhận xác nhận đầu gắp | `/gripper/command`, `/gripper/attached` · `std_msgs/Bool` |
 
-**Thời gian và kiểm lỗi.** Với 30 phép đo `predict` trong các lượt demo thành công, trung vị là **0,58 ms**, phân vị 95 là **1,67 ms**, lớn nhất là **4,90 ms**. Khoảng đo chỉ bao quanh lời gọi chọn hành động. Độ trễ từ lúc cảm biến lấy mẫu đến khi controller nhận lệnh còn gồm truyền tin và lập quỹ đạo. Ở seed 5000, tám lỗi chủ động đều dẫn đến dừng. Ví dụ, lệnh gắp khi đầu hút cách hộp 210 mm bị từ chối; khi ngắt phản hồi khớp, watchdog dừng ở tuổi dữ liệu ROS 0,251 s. [Thời gian suy luận](../evidence/timing_summary.txt) · [Kết quả kiểm lỗi](../evidence/ros_checks.json)
+**Thời gian và kiểm lỗi.** Với 30 phép đo `predict` trong các lượt demo thành công, trung vị là **0,58 ms**, phân vị 95 là **1,67 ms**, lớn nhất là **4,90 ms**. Trên 25 pha có phát quỹ đạo, thời gian từ lúc node bắt đầu xử lý quan sát đến khi phát lệnh quỹ đạo đầu tiên có trung vị 51,32 ms, p95 121,55 ms và lớn nhất 154,68 ms. Khoảng này kết thúc ở phía phát lệnh, trước khi controller thực thi. Ở seed 5000, tám lỗi chủ động đều dẫn đến dừng. Ví dụ, lệnh gắp khi đầu hút cách hộp 210 mm bị từ chối; khi ngắt phản hồi khớp, watchdog dừng ở tuổi dữ liệu ROS 0,251 s. [Thời gian suy luận](../evidence/timing_summary.txt) · [Kết quả kiểm lỗi](../evidence/ros_checks.json)
 
 **Validation.** Mỗi phương pháp chạy một lượt trên mỗi seed từ 5000 đến 5019. Baseline thành công **20/20 (100%)**, PPO nominal **19/20 (95%)** và PPO DR **19/20 (95%)**. Baseline đạt tỷ lệ cao nhất trên tập này. Hai checkpoint PPO bằng nhau về số lượt thành công. PPO DR được chọn cho demo vì đã được huấn luyện với điều kiện biến thiên. [Kết quả validation](../evidence/validation.json)
 

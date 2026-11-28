@@ -144,7 +144,7 @@ class GazeboBackend:
         return float(np.linalg.norm(tcp[:3, 3] - self.points[key]))
 
     def execute(self, phase, action):
-        before = self.distance_to(phase)
+        before = None
         started = self.node.now()
         first_row = len(self.node.rows)
         self.node.duration_scale = 1.5 + .5 * float(action[2])
@@ -152,6 +152,7 @@ class GazeboBackend:
         failed, error, bonus = False, '', 0.0
         print('STEP:', PHASES[phase], 'action=', action, flush=True)
         try:
+            before = self.distance_to(phase)
             if phase == 0:
                 self.points = waypoints(self.pick_observed + shift, self.case['goal_center'])
                 move_line(self.node, self.sim, self.joints, self.points['above_pick'], 'above_pick')

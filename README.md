@@ -26,7 +26,7 @@ gz sim --help
 
 ## Chuẩn bị và build
 
-Nếu bản phát hành có gói dữ liệu tải riêng, giải nén vào gốc repo trước bước kiểm tệp. Mở Bash tại gốc repo. Trong ví dụ dưới đây, venv nằm tại `~/auboi10_rl_venv`.
+Mở Bash tại gốc repo. Trong ví dụ dưới đây, venv nằm tại `~/auboi10_rl_venv`.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -70,6 +70,14 @@ Quan sát hộp rời bàn, được chuyển tới đích, được nhả và n
 
 Node suy luận dùng các thông điệp ROS 2 như `JointState` trên `/joint_states`, `PoseStamped` cho pose hộp và `JointTrajectory` trên `/arm_controller/joint_trajectory`. Adapter chuyển dữ liệu và lệnh gắp giữa ROS 2 và Gazebo. Các topic ứng dụng như `/perception/object_pose` và `/gripper/command` dùng tên do dự án quy ước và kiểu thông điệp ROS chuẩn. Để kiểm tra trong lúc demo, mở terminal thứ hai, nạp ROS và cùng overlay, đặt `ROS_DOMAIN_ID=75`, rồi chạy `ros2 node list`, `ros2 topic list` và `ros2 control list_controllers`. Hai controller cần ở trạng thái `active` là `joint_state_broadcaster` và `arm_controller`.
 
+Để xuất đồ thị phản hồi khớp từ đúng lượt PPO DR vừa kiểm, chạy lệnh dưới trong cùng terminal. Hai hình về chuyển động và khoảng cách tới giới hạn khớp được lưu trong thư mục kết quả của lượt demo. Gia tốc được ước lượng từ vận tốc theo timestamp trong từng chặng.
+
+```bash
+python -B scripts/check_demo_run.py "$log" --seed 5000 --plot-motion
+```
+
+**Giao diện với cảm biến thực.** Node `run_policy` dùng đồng hồ hệ thống khi đặt `use_sim_time:=false`. Chế độ này tắt nhiễu và độ trễ nhân tạo, đồng thời vẫn kiểm tuổi mẫu, đồng bộ pose/khớp và trạng thái đầu gắp. Trong demo Gazebo, `use_sim_time:=true` giữ cấu hình cảm biến của kịch bản. Có thể đặt tham số node `simulate_sensor_effects:=false` để dùng quan sát trực tiếp trong mô phỏng. Phần cứng cần cung cấp các topic có timestamp cùng đồng hồ, metadata robot và TCP đã hiệu chuẩn. Bản bàn giao được kiểm trên Gazebo.
+
 ## Tái lập đánh giá và huấn luyện
 
 Tại gốc repo, dùng terminal đã nạp venv, ROS, overlay và tạo `.runtime/source`. Chạy một seed để kiểm đường đi từ mô phỏng đến tệp kết quả.
@@ -78,7 +86,7 @@ Tại gốc repo, dùng terminal đã nạp venv, ROS, overlay và tạo `.runti
 python -m scripts.evaluate --mode randomized --seed 10000 --episodes 1 --source "$PWD/.runtime/source" --out runs/test/repro_one
 ```
 
-Mỗi seed chạy cả ba phương pháp. Baseline dùng hành động cố định `[0, 0, -1]`. PPO nominal và PPO DR dùng checkpoint tương ứng và suy luận xác định. Kết quả của phép thử nhanh nằm trong `runs/test/repro_one`. Để đo một lượt mới, dùng thư mục đầu ra mới. Nếu chạy lại cùng cấu hình vào thư mục cũ, trình đánh giá đọc lại các JSON đã lưu.
+Mỗi seed chạy cả ba phương pháp. Baseline dùng hành động cố định `[0, 0, -1]`. PPO nominal và PPO DR dùng checkpoint tương ứng và suy luận xác định. Kết quả của phép thử nhanh nằm trong `runs/test/repro_one`. Để đo một lượt mới, dùng thư mục đầu ra mới. Nếu pose đầu pha đã cũ, lượt thử dừng và lưu nguyên nhân. Khi thiếu phép đo khoảng cách đầu pha, JSON ghi `null` và điểm tiến độ là 0. Nếu tiến trình bị gián đoạn, chạy lại đúng lệnh với cùng seed đầu và thư mục đầu ra. Nếu chạy lại cùng cấu hình vào thư mục cũ, trình đánh giá đọc lại các JSON đã lưu.
 
 Thí nghiệm test độc lập dùng 30 seed từ 10000 đến 10029. Để tái lập đầy đủ trên một máy có đủ thời gian, chạy hai lệnh sau. Lệnh thứ hai tổng hợp các lượt đã lưu trong `runs/test/held_out`.
 
@@ -97,12 +105,15 @@ python -m scripts.train --mode train --steps 256 --seed 13000 --source "$PWD/.ru
 
 ## Kết quả và tài liệu
 
+- [Báo cáo kỹ thuật (PDF, 5 trang)](docs/technical_report.pdf)
+- [Bảng test độc lập 30 seed](results/held_out_summary.csv)
+- [Kết quả của 90 lượt đã lưu](results/held_out_episodes.csv)
+- [Các JSON đầu vào của bảng test](evidence/ket_qua_30_seed.zip)
 - [Báo cáo kỹ thuật](docs/technical_report.md) trình bày MDP, điều khiển, xử lý sai khác giữa mô phỏng và thực tế, cùng phân tích kết quả.
 - [Validation](evidence/validation.json) dùng seed 5000–5019. Kết quả là baseline 20/20, PPO nominal 19/20, PPO DR 19/20.
 - [Kiểm lỗi node ROS 2](evidence/ros_checks.json) ghi pha dừng và nguyên nhân khi chủ động gây lỗi.
 - [Tiêu chí kiểm tra](docs/verification.md) mô tả các phép kiểm hệ thống.
 - [Thông tin huấn luyện](evidence/training/), [môi trường](evidence/environment.json), [nguồn mô hình](docs/sources.md) và [checksum bàn giao](artifacts/delivery.sha256) dùng để đối chiếu bản chạy.
-
 - [Thời gian suy luận đo trên node ROS](evidence/timing_summary.txt)
 
 ## Xử lý lỗi thường gặp
@@ -111,10 +122,3 @@ python -m scripts.train --mode train --steps 256 --seed 13000 --source "$PWD/.ru
 - **Thiếu checkpoint.** Kiểm tra `runs/pilot_256_a/policy.zip` và `runs/ppo_dr_256_a/policy.zip`, sau đó chạy `python -B scripts/check_delivery.py` để kiểm SHA-256.
 - **ROS mở nhầm package.** Kiểm tra `echo "$AUBO_PROJECT_DIR"` và `ros2 pkg prefix aubo_student`. Mở terminal mới rồi nạp overlay của bản vừa build.
 - **Robot dừng giữa demo.** Đọc dòng `HALT` đầu tiên trong log và trường `error` trong `result.json` của cùng lượt.
-
-## Bằng chứng của đợt đánh giá độc lập
-
-- [Báo cáo kỹ thuật (PDF, 5 trang)](docs/technical_report.pdf)
-- [Bảng test độc lập 30 seed](results/held_out_summary.csv)
-- [Kết quả của 90 lượt đã lưu](results/held_out_episodes.csv)
-- [Các JSON đầu vào của bảng test](evidence/ket_qua_30_seed.zip)

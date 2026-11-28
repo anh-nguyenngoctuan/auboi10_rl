@@ -27,14 +27,15 @@ def six(frame, key):
     return frame[[f"{key}_{i}" for i in range(6)]].to_numpy(float)
 
 
-def trace(folder):
+def trace(folder, metadata=None):
     path = folder / "joints.csv"
     if not path.exists():
         return []
     df = pd.read_csv(path)
     if df.empty:
         return []
-    metadata = folder / "assets" / "robot_metadata.json"
+    if metadata is None:
+        metadata = folder / "assets" / "robot_metadata.json"
     if not metadata.is_file():
         # Older recorded traces can use a different metadata filename.
         candidates = list((folder / "assets").glob("*_metadata.json"))
@@ -118,9 +119,9 @@ def summary_table(df):
     return pd.DataFrame(rows)
 
 
-def finish(fig, name):
+def finish(fig, name, output_dir=None):
     fig.tight_layout()
-    fig.savefig(figs/name, dpi=150)
+    fig.savefig((output_dir or figs)/name, dpi=150)
     plt.close(fig)
 
 
@@ -143,8 +144,10 @@ def group_plots(table):
     finish(fig,"02_success.png")
 
 
-def motion_plots(row):
-    parts = trace(Path(row.raw))
+def motion_plots(row, metadata=None, output_dir=None):
+    parts = trace(Path(row.raw), metadata)
+    if not parts:
+        raise ValueError(f"Thiếu trace chuyển động: {row.raw}")
     origin = parts[0]["t"][0]
     dt = np.concatenate([np.diff(p["t"]) for p in parts])
     hz = 1/np.median(dt) if len(dt) else np.nan
@@ -170,7 +173,7 @@ def motion_plots(row):
                     ax.set_xlabel("Simulation time [s]")
         fig.suptitle(f"{row.method}, seed {row.seed}, 1/median(dt)={hz:.1f} Hz\n"
                      "Blue: measured or derived; orange dashed: command; margin: measured",fontsize=11)
-        finish(fig,name)
+        finish(fig,name,output_dir)
 
 
 def main():

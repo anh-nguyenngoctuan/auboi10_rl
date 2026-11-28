@@ -28,7 +28,7 @@ def trace_cost(rows, lower, upper):
 def calculate_reward(before, after, seconds, jerk_cost, limit_cost, action,
                      bonus=0.0, failed=False):
     terms = {
-        'progress': 10.0 * (before - after),
+        'progress': 0.0 if failed and before is None else 10.0 * (before - after),
         'time': -.1 * seconds,
         'jerk': -2.0 * jerk_cost,
         'joint_limit': -2.0 * limit_cost,

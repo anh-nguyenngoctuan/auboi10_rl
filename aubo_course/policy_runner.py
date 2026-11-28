@@ -43,7 +43,7 @@ class DemoNode(RobotIO):
         self.last_feedback = None
         self.feedback_intervals = []
         self.joint_history = deque(maxlen=64)
-        super().__init__()
+        super().__init__(require_sim_time=False)
 
     def on_state(self, msg):
         old = self.stamp
@@ -80,7 +80,7 @@ def run(n, ports, model, sensor, test, timing, result):
     n.ready()
     ports.scene()
     if np.max(np.abs(n.q - n.meta["home_q"])) > 0.02:
-        raise RuntimeError("Robot chưa ở home; mở một lượt Gazebo mới")
+        raise RuntimeError("Robot chưa ở tư thế home đã cấu hình")
     goal = ports.world_pose("goal")[0][:3, 3].copy()
     # Vùng các tâm đích của bài này. Bàn tâm (0.55, 0), cao 0.30 m.
     if not (0.39 <= goal[0] <= 0.71 and abs(goal[1]) <= 0.31 and abs(goal[2]-0.32) < 0.005):
@@ -197,9 +197,15 @@ def main():
         n = DemoNode()
         model = load_policy(n.declare_parameter("model_path", "").value)
         profile = json.loads(n.declare_parameter("sensor_profile", "{}").value)
-        sensor = SensorBuffer(np.random.default_rng(profile["sensor_seed"]), profile["domain"])
+        sim_clock = bool(n.get_parameter("use_sim_time").value)
+        inject = n.declare_parameter("simulate_sensor_effects", sim_clock).value
+        if inject and not sim_clock:
+            raise ValueError("Nhiễu và trễ giả lập chỉ dùng với đồng hồ mô phỏng")
+        domain = profile["domain"] if inject else dict(sigma_q=0, sigma_v=0, sigma_p=0, delay=0)
+        sensor = SensorBuffer(np.random.default_rng(profile.get("sensor_seed", 0)), domain)
+        result.update(use_sim_time=sim_clock, simulate_sensor_effects=inject)
         test = n.declare_parameter("fault_test", "none").value
-        result.update(seed=profile["seed"], fault_test=test)
+        result.update(seed=profile.get("seed"), fault_test=test)
         ports = Ports(n)
         n.publisher = TimedPublisher(n.publisher, n, timing)
         start = time.perf_counter()
