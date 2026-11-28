@@ -1,0 +1,100 @@
+[
+  {
+    "seed": 5000,
+    "fault_test": "none",
+    "status": "failed",
+    "phase": "START",
+    "error": "RuntimeError: Pose/khớp lệch thời gian > 80 ms"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "none",
+    "status": "failed",
+    "phase": "START",
+    "error": "RuntimeError: Pose/khớp lệch thời gian > 80 ms"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "none",
+    "status": "failed",
+    "phase": "APPROACH",
+    "error": "RuntimeError: Pose/khớp lệch 80.0 ms (ngưỡng 80 ms); TCP=3.150 s, hộp=3.150 s, khớp=3.230 s"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "none",
+    "status": "failed",
+    "phase": "APPROACH",
+    "error": "RuntimeError: Pose/khớp lệch 90000000 ns (ngưỡng 80000000 ns); TCP=2.750000000 s, hộp=2.750000000 s, khớp=2.840000000 s"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "none",
+    "status": "failed",
+    "phase": "START",
+    "error": "AttributeError: 'DemoNode' object has no attribute 'joint_history'"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "none",
+    "status": "success",
+    "phase": "RETREAT",
+    "error": null
+  },
+  {
+    "seed": 5000,
+    "fault_test": "remote_grasp",
+    "status": "failed",
+    "phase": "START",
+    "error": "RuntimeError: Từ chối gắn: gap=210.00 mm, lateral=5.78 mm"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "stale_pose",
+    "status": "failed",
+    "phase": "START",
+    "error": "RuntimeError: Pose cũ: task_box"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "missing_pose",
+    "status": "failed",
+    "phase": "START",
+    "error": "RuntimeError: Timeout khởi động; các pose đã thấy: ['tcp_link', 'goal']"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "nan_pose",
+    "status": "failed",
+    "phase": "START",
+    "error": "RuntimeError: task_box: sai frame hoặc pose/quaternion không hợp lệ"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "outside_goal",
+    "status": "failed",
+    "phase": "START",
+    "error": "ValueError: Đích ngoài vùng tâm hộp trên bàn"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "joint_limit",
+    "status": "failed",
+    "phase": "START",
+    "error": "ValueError: Góc nằm ngoài vùng giới hạn có dự phòng"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "timeout",
+    "status": "failed",
+    "phase": "GRASP",
+    "error": "RuntimeError: Timeout chờ gripper xác nhận attached"
+  },
+  {
+    "seed": 5000,
+    "fault_test": "drop_joint",
+    "status": "failed",
+    "phase": "APPROACH",
+    "error": "RuntimeError: WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.251s; theo máy tính=0.499s"
+  }
+]

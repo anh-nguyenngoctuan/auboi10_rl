@@ -1,0 +1,348 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="aubo_i10">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.000136 0.001601 0.018986" rpy="0 0 0" />
+      <mass value="2.592" />
+      <inertia ixx="0.008524" ixy="-0.000001" ixz="-0.000005" iyy="0.007934" iyz="-0.000081" izz="0.015304" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/visual/link0.DAE" />
+      </geometry>
+      <material name="aubo_material_0">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/collision/link0.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="shoulder_Link">
+    <inertial>
+      <origin xyz="-0.000004 0.005112 -0.026275" rpy="0 0 0" />
+      <mass value="10.180139" />
+      <inertia ixx="0.043326" ixy="0.000003" ixz="0.000003" iyy="0.042233" iyz="-0.001767" izz="0.029902" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/visual/link1.DAE" />
+      </geometry>
+      <material name="aubo_material_1">
+        <color rgba="0.89804 0.91765 0.92941 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/collision/link1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="shoulder_joint" type="revolute">
+    <origin xyz="0 0 0.1632" rpy="0 0 3.1415926535897932384626433832795" />
+    <parent link="base_link" />
+    <child link="shoulder_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586476925286766559" upper="6.283185307179586476925286766559" effort="267" velocity="3.1416" />
+  </joint>
+  <link name="upperArm_Link">
+    <inertial>
+      <origin xyz="0.231117 -0.000013 -0.022852" rpy="0 0 0" />
+      <mass value="18.096361" />
+      <inertia ixx="0.064904" ixy="0.00003" ixz="-0.033711" iyy="1.524623" iyz="0.000015" izz="1.505664" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/visual/link2.DAE" />
+      </geometry>
+      <material name="aubo_material_2">
+        <color rgba="0.89804 0.91765 0.92941 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/collision/link2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="upperArm_joint" type="revolute">
+    <origin xyz="0 0.2013 0" rpy="-1.5707963267948966192313216916398 -1.5707963267948966192313216916398 0" />
+    <parent link="shoulder_Link" />
+    <child link="upperArm_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586476925286766559" upper="6.283185307179586476925286766559" effort="267" velocity="3.1416" />
+  </joint>
+  <link name="foreArm_Link">
+    <inertial>
+      <origin xyz="0.41956 -0.000019 0.118053" rpy="0 0 0" />
+      <mass value="4.448092" />
+      <inertia ixx="0.006799" ixy="0.000016" ixz="0.004004" iyy="0.246194" iyz="0.000005" izz="0.24479" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/visual/link3.DAE" />
+      </geometry>
+      <material name="aubo_material_3">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/collision/link3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="foreArm_joint" type="revolute">
+    <origin xyz="0.647 0 0" rpy="-3.1415926535897932384626433832795 0 0" />
+    <parent link="upperArm_Link" />
+    <child link="foreArm_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586476925286766559" upper="6.283185307179586476925286766559" effort="133" velocity="2.5656" />
+  </joint>
+  <link name="wrist1_Link">
+    <inertial>
+      <origin xyz="0.000047 0.009773 -0.005726" rpy="0 0 0" />
+      <mass value="1.79166" />
+      <inertia ixx="0.002457" ixy="0.000004" ixz="0.000001" iyy="0.00159" iyz="-0.000123" izz="0.002183" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/visual/link4.DAE" />
+      </geometry>
+      <material name="aubo_material_4">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/collision/link4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wrist1_joint" type="revolute">
+    <origin xyz="0.6005 0 0" rpy="3.1415926535897932384626433832795 0 1.5707963267948966192313216916398" />
+    <parent link="foreArm_Link" />
+    <child link="wrist1_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586476925286766559" upper="6.283185307179586476925286766559" effort="49" velocity="3.1416" />
+  </joint>
+  <link name="wrist2_Link">
+    <inertial>
+      <origin xyz="-0.000038 -0.011278 -0.001539" rpy="0 0 0" />
+      <mass value="1.628022" />
+      <inertia ixx="0.001951" ixy="0.000003" ixz="-0.000001" iyy="0.001154" iyz="0.000042" izz="0.001931" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/visual/link5.DAE" />
+      </geometry>
+      <material name="aubo_material_5">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/collision/link5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wrist2_joint" type="revolute">
+    <origin xyz="0 0.1025 0" rpy="-1.5707963267948966192313216916398 0 0" />
+    <parent link="wrist1_Link" />
+    <child link="wrist2_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586476925286766559" upper="6.283185307179586476925286766559" effort="13.5" velocity="3.1416" />
+  </joint>
+  <link name="wrist3_Link">
+    <inertial>
+      <origin xyz="0.000022 0.0006 -0.017081" rpy="0 0 0" />
+      <mass value="0.1978" />
+      <inertia ixx="0.000118" ixy="0" ixz="0" iyy="0.000112" iyz="0.000001" izz="0.000184" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/visual/link6.DAE" />
+      </geometry>
+      <material name="aubo_material_6">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/aubo_i10/collision/link6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wrist3_joint" type="revolute">
+    <origin xyz="0 -0.094 0" rpy="1.5707963267948966192313216916398 0 0" />
+    <parent link="wrist2_Link" />
+    <child link="wrist3_Link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-6.283185307179586476925286766559" upper="6.283185307179586476925286766559" effort="13.5" velocity="3.1416" />
+  </joint>
+  <link name="world" />
+  <joint name="world_joint" type="fixed">
+    <parent link="world" />
+    <child link="base_link" />
+    <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+  </joint>
+  <link name="tcp_link">
+    <inertial>
+      <origin xyz="0 0 -0.06" rpy="0 0 0" />
+      <mass value="0.15" />
+      <inertia ixx="0.00018539999999999998" iyy="0.00018539999999999998" izz="1.08e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.012" length="0.12" />
+      </geometry>
+      <material name="tool_dark">
+        <color rgba="0.12 0.15 0.18 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.012" length="0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="tcp_joint" type="fixed">
+    <parent link="wrist3_Link" />
+    <child link="tcp_link" />
+    <origin xyz="0 0 0.12" rpy="0 0 0" />
+  </joint>
+  <gazebo reference="tcp_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="base_link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <gazebo reference="shoulder_Link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <gazebo reference="upperArm_Link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <gazebo reference="foreArm_Link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <gazebo reference="wrist1_Link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <gazebo reference="wrist2_Link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <gazebo reference="wrist3_Link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <gazebo reference="tcp_link">
+    <selfCollide>true</selfCollide>
+  </gazebo>
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="shoulder_joint">
+      <command_interface name="position">
+        <param name="min">-6.283185307179586</param>
+        <param name="max">6.283185307179586</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.15086833608616687</param>
+      </state_interface>
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="upperArm_joint">
+      <command_interface name="position">
+        <param name="min">-6.283185307179586</param>
+        <param name="max">6.283185307179586</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.27693690019498557</param>
+      </state_interface>
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="foreArm_joint">
+      <command_interface name="position">
+        <param name="min">-6.283185307179586</param>
+        <param name="max">6.283185307179586</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">1.8836241891090253</param>
+      </state_interface>
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="wrist1_joint">
+      <command_interface name="position">
+        <param name="min">-6.283185307179586</param>
+        <param name="max">6.283185307179586</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">0.03589144004749006</param>
+      </state_interface>
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="wrist2_joint">
+      <command_interface name="position">
+        <param name="min">-6.283185307179586</param>
+        <param name="max">6.283185307179586</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">1.5707962752193168</param>
+      </state_interface>
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="wrist3_joint">
+      <command_interface name="position">
+        <param name="min">-6.283185307179586</param>
+        <param name="max">6.283185307179586</param>
+      </command_interface>
+      <state_interface name="position">
+        <param name="initial_value">1.721663850245499</param>
+      </state_interface>
+      <state_interface name="velocity" />
+    </joint>
+  </ros2_control>
+  <gazebo>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>tcp_link</parent_link>
+      <child_model>task_box</child_model>
+      <child_link>box_link</child_link>
+      <attach_topic>/gripper/attach</attach_topic>
+      <detach_topic>/gripper/detach</detach_topic>
+      <output_topic>/gripper/state</output_topic>
+    </plugin>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>config/controllers.yaml</parameters>
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+      <hold_joints>true</hold_joints>
+    </plugin>
+    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>true</publish_link_pose>
+      <publish_model_pose>true</publish_model_pose>
+      <publish_nested_model_pose>false</publish_nested_model_pose>
+      <use_pose_vector_msg>true</use_pose_vector_msg>
+      <static_publisher>false</static_publisher>
+      <update_frequency>20</update_frequency>
+    </plugin>
+  </gazebo>
+</robot>

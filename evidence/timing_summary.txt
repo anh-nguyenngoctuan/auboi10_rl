@@ -1,0 +1,16 @@
+20261126_165251_304458_5000_none failed RuntimeError: Pose/khớp lệch thời gian > 80 ms
+20261126_165313_229894_5000_none failed RuntimeError: Pose/khớp lệch thời gian > 80 ms
+20261126_170355_713183_5000_none failed RuntimeError: Pose/khớp lệch 80.0 ms (ngưỡng 80 ms); TCP=3.150 s, hộp=3.150 s, khớp=3.230 s
+20261126_170723_825654_5000_none failed RuntimeError: Pose/khớp lệch 90000000 ns (ngưỡng 80000000 ns); TCP=2.750000000 s, hộp=2.750000000 s, khớp=2.840000000 s
+20261126_171623_281382_5000_none failed AttributeError: 'DemoNode' object has no attribute 'joint_history'
+20261126_172128_448758_5000_none success 
+20261126_172945_905545_5001_none success 
+20261126_173620_010236_5002_none success 
+20261126_174251_699665_5003_none success 
+20261126_174924_731848_5004_none success 
+warmup                   N=  5  p50=0.93  p95=23.11  max=28.57 ms
+predict                  N= 30  p50=0.58  p95=1.67  max=4.90 ms
+move_to_publish          N=245  p50=7.48  p95=16.13  max=37.61 ms
+obs_to_first_trajectory  N= 25  p50=51.32  p95=121.55  max=154.68 ms
+source_interval_sim_s: 100.0 Hz; p95 khoảng cách = 11.00 ms
+callback_interval_wall_s: 49.0 Hz; p95 khoảng cách = 23.92 ms

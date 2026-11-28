@@ -1,0 +1,17 @@
+{
+  "urdf/aubo_i10.urdf": "51ab140ac099fb610af00100eba63b0c630ab66cbba8e8cee8d579df8e5ae034",
+  "meshes/aubo_i10/collision/link0.STL": "296dfac69ceae4c2010bb6a74228c4a64ed94c71fb192f6df82c40e7d7112ade",
+  "meshes/aubo_i10/visual/link0.DAE": "524b48776b941b6c4826b46876e894362affca74fa87e2445dc20911e5b00a63",
+  "meshes/aubo_i10/collision/link1.STL": "8cc505666e8b1e3e8c246084a4c06f6b6689b3bd66d802e16644e03ac9feaaac",
+  "meshes/aubo_i10/visual/link1.DAE": "ce78e10f362ec0d99b921f522419438514496aaa6c059a4da7e9d8716ab4ceae",
+  "meshes/aubo_i10/collision/link2.STL": "c78dae93f7f467dd7bd69e1333b9ef1517e71e1143895847ae5dae3cabba0901",
+  "meshes/aubo_i10/visual/link2.DAE": "3a182d4aa6cd7323a7e9e79f79427b3b4e7881571b28cf59a3e6d4eace5c22f7",
+  "meshes/aubo_i10/collision/link3.STL": "3726167293081bd6285ae782020457566d7f1b48db6810c46b6bcbe796a6984a",
+  "meshes/aubo_i10/visual/link3.DAE": "94e42e83db9223d26695b6148aff48803b6860dc676789e53c0a8f95307c8781",
+  "meshes/aubo_i10/collision/link4.STL": "7919a692e69b3f008245cee9a5991d9a8aac74449ab6eb61d82918b7eb374c1e",
+  "meshes/aubo_i10/visual/link4.DAE": "acd7b55f8027da534b7655c98f2d818ef3513ee26b12c2591220f06cb305e0cc",
+  "meshes/aubo_i10/collision/link5.STL": "c0f0149a002ba9ec09f923b14d1bfcb398659c82cf189ef8903698392b60cb82",
+  "meshes/aubo_i10/visual/link5.DAE": "a2e7101a1942a3b2d7c68a640a1857b79d06610d121cb9fb8967a4801e3568cf",
+  "meshes/aubo_i10/collision/link6.STL": "3bf3e6602b2bd415f474e438f59324f82c9e2348662f35e57630038c2a5fbc2f",
+  "meshes/aubo_i10/visual/link6.DAE": "a6285ed3ace9b1f9055951cca0be5b5579eae477d4cdfd11942777f594baf3a7"
+}

@@ -1,0 +1,9 @@
+{
+  "parameter_change_l2": 0.48781951882026,
+  "steps_added": 256,
+  "steps_total": 256,
+  "train_wall_s": 7981.893436293001,
+  "wall_s_per_step": 31.179271235519536,
+  "predict_ms_mean": 0.12053475991706364,
+  "load_ok": true
+}

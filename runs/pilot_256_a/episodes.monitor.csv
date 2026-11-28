@@ -1,0 +1,52 @@
+#{"t_start": 1795539386.9100654, "env_id": "None"}
+r,l,t,is_success,error
+14.448956,6,205.587513,True,
+13.753347,6,421.634465,True,
+-23.82268,6,599.425236,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.000s; theo máy tính=1.540s
+13.71702,6,813.044073,True,
+-24.074682,6,988.702263,False,Pose lệch thời gian quá 80 ms
+-19.93054,4,1080.594251,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.279s; theo máy tính=0.279s
+-24.819386,6,1262.483872,False,Pose cũ: task_box
+17.963555,6,1429.91953,True,
+-25.008765,5,1600.520537,False,Pose cũ: base_link
+-21.290629,2,1642.820974,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=-0.079s; theo máy tính=0.000s
+11.560144,6,1877.145285,True,
+-21.398779,6,2025.033565,False,Pose cũ: base_link
+15.05542,6,2222.12747,True,
+-23.404676,2,2284.483477,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=-0.109s; theo máy tính=0.000s
+-22.367415,2,2337.258571,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=-0.089s; theo máy tính=0.000s
+-22.376152,6,2496.586756,False,Pose lệch thời gian quá 80 ms
+-27.59334,4,2668.035323,False,Pose cũ: task_box
+14.690377,6,2872.463593,True,
+11.854487,6,3102.47265,True,
+15.967805,6,3289.332594,True,
+-20.897746,1,3309.58365,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.267s; theo máy tính=0.265s
+-24.000759,6,3482.072984,False,Pose lệch thời gian quá 80 ms
+18.590359,6,3642.490189,True,
+13.714285,6,3852.681921,True,
+-18.560283,4,3929.901335,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.251s; theo máy tính=0.255s
+-21.573503,6,4078.975598,False,Pose cũ: base_link
+14.842374,6,4277.613385,True,
+15.029895,6,4473.935758,True,
+18.909945,6,4630.417027,True,
+14.267222,6,4834.30664,True,
+14.754238,6,5033.496085,True,
+14.957237,6,5230.14596,True,
+-21.320236,2,5271.735546,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.273s; theo máy tính=0.273s
+14.469355,6,5473.077428,True,
+-22.327706,2,5523.89893,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=-0.059s; theo máy tính=0.000s
+-23.020744,2,5581.686699,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=-0.119s; theo máy tính=0.000s
+14.794208,6,5779.405799,True,
+14.760359,6,5977.459939,True,
+15.295907,6,6170.01038,True,
+13.671379,6,6379.5351,True,
+12.463511,6,6601.505172,True,
+-23.100012,2,6659.936851,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=-0.089s; theo máy tính=0.000s
+-23.367287,6,6825.002244,False,Pose lệch thời gian quá 80 ms
+13.743874,6,7033.414516,True,
+-21.26217,4,7137.54496,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.289s; theo máy tính=0.290s
+14.80719,6,7335.823725,True,
+-22.020166,6,7487.681467,False,Pose lệch thời gian quá 80 ms
+18.119086,6,7652.087097,True,
+11.966084,6,7878.71272,True,
+-23.202917,2,7939.104652,False,WATCHDOG: phản hồi khớp cũ hoặc mất; tuổi theo ROS=0.324s; theo máy tính=0.322s
