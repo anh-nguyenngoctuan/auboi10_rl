@@ -34,8 +34,8 @@ setup(
     install_requires=["setuptools"],
     zip_safe=True,
 
-    maintainer="Aubo student",
-    maintainer_email="student@example.com",
+    maintainer="Nguyễn Ngọc Tuấn Anh",
+    maintainer_email="anh-nguyenngoctuan@users.noreply.github.com",
 
     description="Aubo i10 simulation integration",
     license="MIT",

@@ -191,7 +191,7 @@ def main():
         if good.empty:
             print("Chưa có trace để vẽ hình 3 và 4."); return
         row = good.iloc[0]
-        print("Dùng trace hiện có; ghi rõ phương pháp và trạng thái khi báo cáo.")
+        print("Không có trace PPO DR thành công. Đồ thị dùng trace khả dụng đầu tiên theo phương pháp và seed.")
     else:
         row = good.iloc[(len(good)-1)//2]
     motion_plots(row)

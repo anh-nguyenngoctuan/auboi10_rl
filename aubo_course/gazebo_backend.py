@@ -53,7 +53,7 @@ class GazeboBackend:
             self.owns_ros = True
             self.node = RobotIO()
             if not getattr(self.node, 'SUPPORTS_DURATION_SCALE', False):
-                raise RuntimeError('Chưa thực hiện bước bổ sung duration_scale vào ros_io.py')
+                raise RuntimeError('RobotIO chưa hỗ trợ duration_scale.')
             old = self.node.output
             self.node.output = self.run
             if old.is_dir() and not any(old.iterdir()):

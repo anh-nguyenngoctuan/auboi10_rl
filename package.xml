@@ -5,7 +5,7 @@
 
   <description>Aubo i10 student simulation.</description>
 
-  <maintainer email="student@example.com">Aubo student</maintainer>
+  <maintainer email="anh-nguyenngoctuan@users.noreply.github.com">Nguyễn Ngọc Tuấn Anh</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_python</buildtool_depend>

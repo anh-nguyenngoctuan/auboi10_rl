@@ -1,18 +1,31 @@
-# Nghiệm thu dự án auboi10_rl
+# Kết quả nghiệm thu AUBO i10
 
-| Nội dung | Bằng chứng đã biết | Việc kiểm trên bản bàn giao |
-|---|---|---|
-| Mô hình AUBO i10, ros2_control, chuyển động 6 khớp và gắn–nhả | Source, cấu hình controller, scene Gazebo | Kiểm hai controller active, quan sát hộp được nâng/đặt/nhả |
-| Gymnasium, MDP, PPO thật | train.py, config/train.yaml, checkpoint và log học | Nạp model, đối chiếu action phát lại, kiểm kích thước 34 → 3 |
-| Quỹ đạo mượt và giới hạn khớp | planner.py, kinematics.py, reward.py, cơ chế kiểm đường đi | Dẫn một đoạn trace thật, ghi đơn vị q/v/a/jerk và khoảng cách đến biên |
-| DR và Sim2Real | domain.py, observation.py, metadata của kịch bản | Xác nhận noise, latency, mass, friction; nêu giới hạn của đầu hút lý tưởng và phần cứng chưa thử |
-| So sánh validation | Seed 5000–5019. Baseline 20/20, PPO nominal 19/20, PPO DR 19/20 theo tổng kết của đợt chạy | Đọc các bản ghi đi kèm và đối chiếu đủ seed trước khi công bố |
-| Dừng đúng lý do | Seed 5000, tám ca đã đối chiếu | Lưu các bản ghi error, phase, fault; giữ riêng với tỷ lệ gắp thành công |
-| Node ROS độc lập | Checkpoint DR, launch, bridge, adapter | Kiểm một lượt hoàn chỉnh trên clone; lưu SHA, seed và log. Ghi p50/p95/max từ timing thực |
-| Test độc lập | Seed 10000 đạt 1/1 ở cả ba phương pháp. Dải kế hoạch 10000–10029 | Điền số lượt thực và bốn hình sau khi đợt đánh giá kết thúc |
-| Bàn giao | README, mã, tài nguyên dựng demo và script kiểm | Clone sạch, quyền truy cập GitHub/Release, PDF, video và biên bản thực chạy |
+## Gắp và đặt hộp từ bản clone GitHub
 
-### Dấu hiệu của tám ca kiểm lỗi
+Trong lượt kiểm tra trên WSL 2 với seed 5000, node ROS 2 dùng checkpoint PPO DR để điều khiển robot qua sáu pha tiếp cận, gắp, nâng, chuyển, đặt và rút tay. Hộp đã được nhả tại đích. Sai số cuối theo mặt phẳng XY là **0,310 mm**, và phép kiểm ghi nhận hộp ổn định trong **0,500 s**. Công cụ kiểm thử trả về `KIEM_THU_DEMO_OK`.
+
+Bản chạy được kiểm tại commit [8e2b236](https://github.com/anh-nguyenngoctuan/auboi10_rl/commit/8e2b23676fd681e8e4c11f50e880fc1d197c7883), trên ROS 2 Jazzy, Gazebo Harmonic, Python 3.12.3 và Stable-Baselines3 2.6.0. SHA-256 của checkpoint PPO DR là `7cee637d568388ca926806c227a2a6c5df85cd8ab6c8718349f2a2f727f510c2`. [Cách chạy lại demo](../README.md) · [Phiên bản phần mềm](../evidence/environment.json)
+
+## Kết quả theo tập seed
+
+Mỗi phương pháp chạy trên cùng tập seed. Mỗi ô ghi số lượt hoàn thành trên số lượt có kết quả.
+
+| Tập đánh giá | Baseline | PPO nominal | PPO DR |
+|---|---:|---:|---:|
+| Validation, 5000–5019 | 20/20 | 19/20 | 19/20 |
+| Test độc lập, 10000–10029 | 29/30 | 28/30 | 30/30 |
+
+Tập test có đủ 90 bản ghi cuối. Ở seed 10006, baseline và PPO nominal dừng khi gắp. Ở seed 10014, PPO nominal dừng ở pha tiếp cận do pose của `base_link` đã cũ. Trường `run_dir` trong ZIP lưu đường dẫn trên máy thu dữ liệu. [Validation](../evidence/validation.json) · [Từng lượt test](../results/held_out_episodes.csv) · [JSON gốc](../evidence/ket_qua_30_seed.zip)
+
+## Quỹ đạo và thời gian suy luận
+
+Ở chặng tiếp cận đầu tiên của lượt baseline seed 0, vận tốc phản hồi của khớp cẳng tay đạt 0,02387 rad/s tại 1,077 s rồi giảm còn 0,00134 rad/s tại 1,997 s. Gia tốc ước lượng từ vận tốc đổi dấu giữa đoạn tăng tốc và đoạn hãm. Trên 28 seed mà cả ba phương pháp cùng hoàn thành, PPO DR giảm 90,8% chi phí jerk của quỹ đạo lệnh so với baseline. Báo cáo trình bày riêng chuyển động đo được và chi phí tính từ lệnh. [Dữ liệu khớp](../evidence/motion/baseline_forearm.csv) · [Chi phí theo pha](../results/paired_phase_cost.csv) · [Báo cáo PDF](technical_report.pdf)
+
+Qua 30 lần gọi policy trong các lượt demo thành công, thời gian suy luận có trung vị 0,58 ms, phân vị 95 là 1,67 ms và giá trị lớn nhất là 4,90 ms. Phép đo bao quanh lời gọi chọn hành động. [Bảng thời gian suy luận](../evidence/timing_summary.txt)
+
+## Tám phép thử lỗi trên node ROS 2
+
+Cả tám phép thử dùng seed 5000. Bảng ghi pha dừng và phản hồi của hệ thống. [Bản ghi kiểm lỗi](../evidence/ros_checks.json)
 
 | Chế độ | Pha dừng đã ghi | Kết quả |
 |---|---|---|
@@ -25,11 +38,4 @@
 | timeout | GRASP | Hết thời gian chờ xác nhận attached |
 | drop_joint | APPROACH | Watchdog dừng ở tuổi ROS 0,251 s và tuổi đồng hồ máy 0,499 s |
 
-### Ghi sau khi thực hiện trên máy đích
-
-- Ngày/giờ, phiên bản ROS, Python, SB3, SHA-256 và commit:
-- Đường dẫn clone mới, overlay, kết quả STATIC_CHECK_OK/RUNTIME_CHECK_OK:
-- Seed, trạng thái cuối, sai số XY/Z và thư mục log của lượt DEMO_CHECK_OK:
-- Tổng validation / tổng test / lượt chưa có kết quả:
-- Tệp PDF, bảng, hình, raw mẫu, video và URL Release:
-- Điểm chưa đạt và hướng xử lý:
+Các kết quả trên được đo trong Gazebo. Việc đánh giá trên phần cứng còn cần đo độ trễ toàn vòng điều khiển, kiểm tra khả năng giữ vật của giác hút và đo rung trên robot thật.
