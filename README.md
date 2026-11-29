@@ -4,6 +4,20 @@ AUBO i10 gắp một hộp, chuyển sang vị trí đích và nhả hộp trong
 
 Trong Gymnasium, mỗi bước tương ứng một pha. PPO nhận 34 giá trị quan sát và trả về ba số để hiệu chỉnh X, Y và thời lượng chuyển động. Khi chạy demo, node ROS 2 nạp checkpoint PPO DR đã lưu. Node dùng phản hồi khớp và pose, rồi gửi quỹ đạo qua các topic ROS 2. Môi trường ngẫu nhiên hóa nhiễu cảm biến, độ trễ, khối lượng hộp và ma sát. Hàm thưởng phạt jerk của quỹ đạo lệnh và mức tiến gần giới hạn khớp. Thiết kế MDP, công thức thưởng/phạt và giới hạn của mô phỏng được trình bày trong [báo cáo kỹ thuật](docs/technical_report.md).
 
+## Chạy lần đầu từ GitHub
+
+Demo dùng checkpoint PPO DR đã huấn luyện. Mở terminal Bash trong Ubuntu 24.04 (WSL 2 có giao diện đồ họa hoặc Ubuntu Desktop). Máy cần truy cập Internet để cài thư viện và tải hình học AUBO lần đầu. Nếu chưa có ROS 2 Jazzy, cài theo [hướng dẫn Ubuntu của ROS](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) trước khi tiếp tục.
+
+Trong một thư mục trống, chạy:
+
+```bash
+git clone https://github.com/anh-nguyenngoctuan/auboi10_rl.git &&
+cd auboi10_rl &&
+git log -1 --oneline
+```
+
+Giữ cùng một terminal và chạy các khối theo thứ tự **Môi trường → Chuẩn bị và build → Demo trực tiếp**. Khi một lệnh báo lỗi, xử lý lỗi đó trước khi chạy khối kế tiếp. Các mốc lần lượt là `IMPORT_OK`, `STATIC_CHECK_OK`, `RUNTIME_CHECK_OK`, hai executable của package và cuối cùng là `DEMO_CHECK_OK`. Một lượt seed 5000 đủ để xem demo.
+
 ## Môi trường
 
 Ubuntu 24.04 trên WSL 2, ROS 2 Jazzy, Gazebo Harmonic và Python 3.12. Tên package ROS là `aubo_student`. Mã Python nằm trong `aubo_course`. Các lệnh bên dưới chạy trong Bash tại thư mục gốc của bản clone. [Phiên bản thư viện dùng trong thí nghiệm](evidence/environment.json).
@@ -11,7 +25,7 @@ Ubuntu 24.04 trên WSL 2, ROS 2 Jazzy, Gazebo Harmonic và Python 3.12. Tên pac
 Trên máy đã cài ROS 2 Jazzy và đã cấu hình nguồn gói ROS, cài các phụ thuộc và tạo môi trường Python. Nếu dùng lại venv đã chạy thí nghiệm, kích hoạt venv đó ở bước chuẩn bị demo. Với bản PyTorch CPU hoặc CUDA có hậu tố phiên bản riêng, chọn nguồn cài tương ứng với bản ghi môi trường.
 
 ```bash
-sudo apt install python3-venv python3-colcon-common-extensions python3-scipy python3-numpy python3-yaml python3-setuptools python3-catkin-pkg ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-controller-manager ros-jazzy-ros2controlcli ros-jazzy-robot-state-publisher
+sudo apt update && sudo apt install python3-venv python3-colcon-common-extensions python3-scipy python3-numpy python3-yaml python3-setuptools python3-catkin-pkg ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-controller-manager ros-jazzy-ros2controlcli ros-jazzy-robot-state-publisher
 source /opt/ros/jazzy/setup.bash
 /usr/bin/python3 -m venv --system-site-packages "$HOME/auboi10_rl_venv"
 source "$HOME/auboi10_rl_venv/bin/activate"
@@ -40,12 +54,12 @@ python -B scripts/check_delivery.py --runtime
 
 `STATIC_CHECK_OK` xác nhận các tệp, checksum model và cấu hình scene. Bước tiếp theo tải URDF và mesh theo phiên bản cố định, rồi tạo tài nguyên của bản clone trong `.runtime/`. Chạy lại `prepare_demo.py` khi di chuyển repo. Khi thấy `RUNTIME_CHECK_OK`, hai checkpoint đã nạp được và hành động PPO DR đã được kiểm với quan sát lưu sẵn.
 
-Trong cùng terminal, build package vào một workspace riêng cho bản bàn giao.
+Trong cùng terminal, build package vào một workspace riêng cho bản clone. Lệnh build tạo file `install/setup.bash` dùng ở bước kế tiếp.
 
 ```bash
-export AUBO_REPRO_WS="$HOME/auboi10_rl_submission_ws"
+export AUBO_REPRO_WS="${AUBO_PROJECT_DIR}_ros_ws"
 mkdir -p "$AUBO_REPRO_WS"
-(cd "$AUBO_REPRO_WS" && python "$(command -v colcon)" build --base-paths "$AUBO_PROJECT_DIR" --symlink-install --packages-select aubo_student)
+(cd "$AUBO_REPRO_WS" && python "$(command -v colcon)" build --base-paths "$AUBO_PROJECT_DIR" --symlink-install --packages-select aubo_student) &&
 source "$AUBO_REPRO_WS/install/setup.bash"
 ros2 pkg prefix aubo_student
 ros2 pkg executables aubo_student
@@ -117,6 +131,9 @@ python -m scripts.train --mode train --steps 256 --seed 13000 --source "$PWD/.ru
 - [Thời gian suy luận đo trên node ROS](evidence/timing_summary.txt)
 
 ## Xử lý lỗi thường gặp
+
+- **`ros2: command not found`.** Chạy `source /opt/ros/jazzy/setup.bash && command -v ros2`. Nếu thiếu chính file này, kiểm lại bản Ubuntu và bước cài ROS 2 Jazzy.
+- **Thiếu `install/setup.bash`.** Kiểm tra `echo "$AUBO_REPRO_WS"`, rồi chạy khối build của bản clone hiện tại. Chờ colcon báo build thành công mới nạp workspace. Sau khi mở terminal mới, nạp lại ROS, venv và workspace đã build.
 
 - **Thiếu `case.json`.** Kiểm tra kịch bản của seed trong `artifacts/scenes/` rồi chạy lại `python scripts/prepare_demo.py` từ gốc repo.
 - **Thiếu checkpoint.** Kiểm tra `runs/pilot_256_a/policy.zip` và `runs/ppo_dr_256_a/policy.zip`, sau đó chạy `python -B scripts/check_delivery.py` để kiểm SHA-256.
