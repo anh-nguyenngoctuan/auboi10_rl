@@ -1,14 +1,14 @@
 # auboi10_rl
 
-AUBO i10 gắp một hộp, chuyển sang vị trí đích và nhả hộp trong Gazebo. Sáu pha của tác vụ là tiếp cận, gắp, nâng, chuyển, đặt và rút tay. Robot dùng động học nghịch và nội suy bậc năm để tạo quỹ đạo cho sáu khớp. Đầu hút lý tưởng tạo liên kết với hộp khi thỏa điều kiện gắp. Bộ điều khiển theo dõi phản hồi khớp và xác nhận gắn, nhả trong lúc thực hiện.
+Hệ thống điều khiển tay máy AUBO i10 gắp và đặt hộp trong Gazebo bằng ROS 2. Tác vụ gồm sáu pha từ tiếp cận đến rút tay. Đầu hút giữ hộp bằng liên kết có điều kiện trong mô phỏng. Bộ lập quỹ đạo dùng động học nghịch và nội suy bậc năm cho sáu khớp.
 
-Trong Gymnasium, mỗi bước tương ứng một pha. PPO nhận 34 giá trị quan sát và trả về ba số để hiệu chỉnh X, Y và thời lượng chuyển động. Khi chạy demo, node ROS 2 nạp checkpoint PPO DR đã lưu. Node dùng phản hồi khớp và pose, rồi gửi quỹ đạo qua các topic ROS 2. Môi trường ngẫu nhiên hóa nhiễu cảm biến, độ trễ, khối lượng hộp và ma sát. Hàm thưởng phạt jerk của quỹ đạo lệnh và mức tiến gần giới hạn khớp. Thiết kế MDP, công thức thưởng/phạt và giới hạn của mô phỏng được trình bày trong [báo cáo kỹ thuật](docs/technical_report.md).
+Chính sách học bằng PPO (Proximal Policy Optimization) nhận 34 giá trị quan sát ở đầu mỗi pha. Hai thành phần hành động hiệu chỉnh vị trí mục tiêu theo X và Y ở các pha tiếp cận, chuyển và đặt. Thành phần thứ ba điều chỉnh thời lượng chuyển động. Chính sách PPO DR được huấn luyện với ngẫu nhiên hóa miền (domain randomization, DR) và được triển khai trong một node ROS 2 độc lập. [Thiết kế MDP và hàm thưởng](docs/technical_report.md)
 
 ## Chạy lần đầu từ GitHub
 
 Demo dùng checkpoint PPO DR đã huấn luyện. Mở terminal Bash trong Ubuntu 24.04 (WSL 2 có giao diện đồ họa hoặc Ubuntu Desktop). Máy cần truy cập Internet để cài thư viện và tải hình học AUBO lần đầu. Nếu chưa có ROS 2 Jazzy, cài theo [hướng dẫn Ubuntu của ROS](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) trước khi tiếp tục.
 
-Trong một thư mục trống, chạy:
+Tải mã nguồn và xem mã phiên bản bằng Git.
 
 ```bash
 git clone https://github.com/anh-nguyenngoctuan/auboi10_rl.git &&
@@ -16,7 +16,7 @@ cd auboi10_rl &&
 git log -1 --oneline
 ```
 
-Giữ cùng một terminal và chạy các khối theo thứ tự **Môi trường → Chuẩn bị và build → Demo trực tiếp**. Khi một lệnh báo lỗi, xử lý lỗi đó trước khi chạy khối kế tiếp. Các mốc lần lượt là `IMPORT_OK`, `STATIC_CHECK_OK`, `RUNTIME_CHECK_OK`, hai executable của package và cuối cùng là `DEMO_CHECK_OK`. Một lượt seed 5000 đủ để xem demo.
+Thực hiện ba mục **Môi trường**, **Chuẩn bị và build**, **Demo trực tiếp** trong cùng một terminal Bash. Lượt demo dùng seed 5000. Khi robot hoàn thành sáu pha và kết quả đạt tiêu chí kiểm tra, chương trình in `DEMO_CHECK_OK`.
 
 ## Môi trường
 
@@ -106,22 +106,22 @@ python -B scripts/check_demo_run.py "$log" --seed 5000 --plot-motion
 
 ## Tái lập đánh giá và huấn luyện
 
-Tại gốc repo, dùng terminal đã nạp venv, ROS, overlay và tạo `.runtime/source`. Chạy một seed để kiểm đường đi từ mô phỏng đến tệp kết quả.
+Tại gốc repo, dùng terminal đã nạp venv, ROS, overlay và tạo `.runtime/source`. Lệnh sau đánh giá ba phương pháp trên một kịch bản và lưu kết quả của từng phương pháp.
 
 ```bash
 python -m scripts.evaluate --mode randomized --seed 10000 --episodes 1 --source "$PWD/.runtime/source" --out runs/test/repro_one
 ```
 
-Mỗi seed chạy cả ba phương pháp. Baseline dùng hành động cố định `[0, 0, -1]`. PPO nominal và PPO DR dùng checkpoint tương ứng và suy luận xác định. Kết quả của phép thử nhanh nằm trong `runs/test/repro_one`. Để đo một lượt mới, dùng thư mục đầu ra mới. Nếu pose đầu pha đã cũ, lượt thử dừng và lưu nguyên nhân. Khi thiếu phép đo khoảng cách đầu pha, JSON ghi `null` và điểm tiến độ là 0. Nếu tiến trình bị gián đoạn, chạy lại đúng lệnh với cùng seed đầu và thư mục đầu ra. Nếu chạy lại cùng cấu hình vào thư mục cũ, trình đánh giá đọc lại các JSON đã lưu.
+Mỗi seed xác định một kịch bản chung cho ba phương pháp. Phương pháp đối chứng (baseline) dùng hành động cố định `[0, 0, -1]`. PPO danh định (PPO nominal) và PPO DR dùng trọng số đã huấn luyện và suy luận ở chế độ xác định. Kết quả của phép thử nhanh nằm trong `runs/test/repro_one`. Để đo một lượt mới, dùng thư mục đầu ra mới. Nếu pose đầu pha đã cũ, lượt thử dừng và lưu nguyên nhân. Khi thiếu phép đo khoảng cách đầu pha, JSON ghi `null` và điểm tiến độ là 0. Nếu tiến trình bị gián đoạn, chạy lại đúng lệnh với cùng seed đầu và thư mục đầu ra. Nếu chạy lại cùng cấu hình vào thư mục cũ, trình đánh giá đọc lại các JSON đã lưu.
 
-Thí nghiệm test độc lập dùng 30 seed từ 10000 đến 10029. Để tái lập đầy đủ trên một máy có đủ thời gian, chạy hai lệnh sau. Lệnh thứ hai tổng hợp các lượt đã lưu trong `runs/test/held_out`.
+Tập kiểm thử độc lập gồm 30 seed từ 10000 đến 10029. Hai lệnh sau lần lượt chạy đánh giá và tổng hợp kết quả. Lệnh thứ hai tổng hợp các lượt đã lưu trong `runs/test/held_out`.
 
 ```bash
 python -m scripts.evaluate --mode randomized --seed 10000 --episodes 30 --source "$PWD/.runtime/source" --out runs/test/held_out
 python -m scripts.plot_results
 ```
 
-Bảng theo lượt ở `results/episodes.csv`, bảng tổng hợp ở `results/summary.csv`. Các hình nằm trong `docs/figures/evaluation/`. Hai hình về chuyển động cần có trace khớp. Khi đọc lại dữ liệu từ máy khác, đường dẫn `run_dir` và `source_urdf` phải trỏ tới dữ liệu tương ứng. Đường cong reward dùng hai tệp `episodes.monitor.csv` của các phiên huấn luyện.
+Bảng theo lượt ở `results/episodes.csv`, bảng tổng hợp ở `results/summary.csv`. Các hình nằm trong `docs/figures/evaluation/`. Hai hình về chuyển động được dựng từ bản ghi trạng thái khớp. Khi đọc lại dữ liệu từ máy khác, đường dẫn `run_dir` và `source_urdf` phải trỏ tới dữ liệu tương ứng. Đường cong tổng phần thưởng theo lượt dùng hai tệp `episodes.monitor.csv` của các phiên huấn luyện.
 
 Để tái lập một phiên huấn luyện PPO với ngẫu nhiên hóa miền, dùng thư mục đầu ra mới.
 
@@ -132,7 +132,7 @@ python -m scripts.train --mode train --steps 256 --seed 13000 --source "$PWD/.ru
 ## Kết quả và tài liệu
 
 - [Báo cáo kỹ thuật (PDF, 5 trang)](docs/technical_report.pdf)
-- [Bảng test độc lập 30 seed](results/held_out_summary.csv)
+- [Kết quả kiểm thử độc lập trên 30 seed](results/held_out_summary.csv)
 - [Kết quả của 90 lượt đã lưu](results/held_out_episodes.csv)
 - [Các JSON đầu vào của bảng test](evidence/ket_qua_30_seed.zip)
 - [Báo cáo kỹ thuật](docs/technical_report.md) trình bày MDP, điều khiển, xử lý sai khác giữa mô phỏng và thực tế, cùng phân tích kết quả.
