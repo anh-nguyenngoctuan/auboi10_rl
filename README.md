@@ -104,7 +104,7 @@ python -B scripts/check_demo_run.py "$log" --seed 5000 --plot-motion
 
 **Giao diện với cảm biến thực.** Node `run_policy` dùng đồng hồ hệ thống khi đặt `use_sim_time:=false`. Chế độ này tắt nhiễu và độ trễ nhân tạo, đồng thời vẫn kiểm tuổi mẫu, đồng bộ pose/khớp và trạng thái đầu gắp. Trong demo Gazebo, `use_sim_time:=true` giữ cấu hình cảm biến của kịch bản. Có thể đặt tham số node `simulate_sensor_effects:=false` để dùng quan sát trực tiếp trong mô phỏng. Phần cứng cần cung cấp các topic có timestamp cùng đồng hồ, metadata robot và TCP đã hiệu chuẩn. Bản bàn giao được kiểm trên Gazebo.
 
-## Tái lập đánh giá và huấn luyện
+## Quy trình đánh giá và huấn luyện
 
 Tại gốc repo, dùng terminal đã nạp venv, ROS, overlay và tạo `.runtime/source`. Lệnh sau đánh giá ba phương pháp trên một kịch bản và lưu kết quả của từng phương pháp.
 
@@ -123,7 +123,7 @@ python -m scripts.plot_results
 
 Bảng theo lượt ở `results/episodes.csv`, bảng tổng hợp ở `results/summary.csv`. Các hình nằm trong `docs/figures/evaluation/`. Hai hình về chuyển động được dựng từ bản ghi trạng thái khớp. Khi đọc lại dữ liệu từ máy khác, đường dẫn `run_dir` và `source_urdf` phải trỏ tới dữ liệu tương ứng. Đường cong tổng phần thưởng theo lượt dùng hai tệp `episodes.monitor.csv` của các phiên huấn luyện.
 
-Để tái lập một phiên huấn luyện PPO với ngẫu nhiên hóa miền, dùng thư mục đầu ra mới.
+Để thực hiện lại quá trình huấn luyện PPO với ngẫu nhiên hóa miền, dùng thư mục đầu ra mới.
 
 ```bash
 python -m scripts.train --mode train --steps 256 --seed 13000 --source "$PWD/.runtime/source" --out runs/repro_dr
