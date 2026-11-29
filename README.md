@@ -25,7 +25,7 @@ Ubuntu 24.04 trên WSL 2, ROS 2 Jazzy, Gazebo Harmonic và Python 3.12. Tên pac
 Trên máy đã cài ROS 2 Jazzy và đã cấu hình nguồn gói ROS, cài các phụ thuộc và tạo môi trường Python. Nếu dùng lại venv đã chạy thí nghiệm, kích hoạt venv đó ở bước chuẩn bị demo. Với bản PyTorch CPU hoặc CUDA có hậu tố phiên bản riêng, chọn nguồn cài tương ứng với bản ghi môi trường.
 
 ```bash
-sudo apt update && sudo apt install python3-venv python3-colcon-common-extensions python3-scipy python3-numpy python3-yaml python3-setuptools python3-catkin-pkg ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-controller-manager ros-jazzy-ros2controlcli ros-jazzy-robot-state-publisher
+sudo apt update && sudo apt install python3-venv python3-colcon-common-extensions python3-scipy python3-numpy python3-yaml python3-setuptools python3-catkin-pkg ros-jazzy-ros-gz ros-jazzy-gz-tools-vendor ros-jazzy-gz-sim-vendor ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-controller-manager ros-jazzy-ros2controlcli ros-jazzy-robot-state-publisher
 source /opt/ros/jazzy/setup.bash
 /usr/bin/python3 -m venv --system-site-packages "$HOME/auboi10_rl_venv"
 source "$HOME/auboi10_rl_venv/bin/activate"
@@ -37,6 +37,8 @@ python -m pip install -r requirements.txt
 python -c "import rclpy, gymnasium, stable_baselines3, torch; print('IMPORT_OK')"
 gz sim --help
 ```
+
+`IMPORT_OK` xác nhận Python đã nạp được các thư viện. Khi `gz sim --help` hiển thị hướng dẫn của Gazebo Sim, tiếp tục sang bước chuẩn bị và build. Nếu gặp `gz: command not found`, xem [Xử lý lỗi thường gặp](#xử-lý-lỗi-thường-gặp).
 
 ## Chuẩn bị và build
 
@@ -131,6 +133,24 @@ python -m scripts.train --mode train --steps 256 --seed 13000 --source "$PWD/.ru
 - [Thời gian suy luận đo trên node ROS](evidence/timing_summary.txt)
 
 ## Xử lý lỗi thường gặp
+
+**Đã thấy `IMPORT_OK` nhưng `gz: command not found`.** Trong cùng terminal WSL, nạp lại môi trường ROS rồi kiểm tra Gazebo.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+command -v gz && gz sim --help
+```
+
+Nếu lệnh trên không in đường dẫn đến `gz`, hoặc `gz` chưa nhận lệnh `sim`, cài hai gói Gazebo của ROS 2 Jazzy rồi kiểm tra lại.
+
+```bash
+sudo apt update &&
+sudo apt install ros-jazzy-gz-tools-vendor ros-jazzy-gz-sim-vendor &&
+source /opt/ros/jazzy/setup.bash &&
+command -v gz && gz sim --help
+```
+
+Khi terminal hiển thị hướng dẫn của `gz sim`, quay lại mục [Chuẩn bị và build](#chuẩn-bị-và-build) trong cùng terminal. Có thể dùng tiếp venv vừa báo `IMPORT_OK`.
 
 - **`ros2: command not found`.** Chạy `source /opt/ros/jazzy/setup.bash && command -v ros2`. Nếu thiếu chính file này, kiểm lại bản Ubuntu và bước cài ROS 2 Jazzy.
 - **Thiếu `install/setup.bash`.** Kiểm tra `echo "$AUBO_REPRO_WS"`, rồi chạy khối build của bản clone hiện tại. Chờ colcon báo build thành công mới nạp workspace. Sau khi mở terminal mới, nạp lại ROS, venv và workspace đã build.
