@@ -11,8 +11,8 @@ Demo dùng checkpoint PPO DR đã huấn luyện. Mở terminal Bash trong Ubunt
 Tải mã nguồn và xem mã phiên bản bằng Git.
 
 ```bash
-git clone https://github.com/anh-nguyenngoctuan/auboi10_rl.git &&
-cd auboi10_rl &&
+git clone https://github.com/anh-nguyenngoctuan/auboi10_rl.git auboi10_rl_fresh &&
+cd auboi10_rl_clone &&
 git log -1 --oneline
 ```
 
