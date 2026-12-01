@@ -11,12 +11,12 @@ Demo dùng checkpoint PPO DR đã huấn luyện. Mở terminal Bash trong Ubunt
 Tải mã nguồn và xem mã phiên bản bằng Git.
 
 ```bash
-git clone https://github.com/anh-nguyenngoctuan/auboi10_rl.git &&
+git clone [https://github.com/anh-nguyenngoctuan/auboi10_rl.git](https://github.com/anh-nguyenngoctuan/auboi10_rl.git) &&
 cd auboi10_rl &&
 git log -1 --oneline
 ```
 
-Thực hiện ba mục **Môi trường**, **Chuẩn bị và build**, **Demo trực tiếp** trong cùng một terminal Bash. Lượt demo dùng seed 5000. Khi robot hoàn thành sáu pha và kết quả đạt tiêu chí kiểm tra, chương trình in `DEMO_CHECK_OK`.
+Thực hiện ba mục **Môi trường**, **Chuẩn bị và build**, **Demo trực tiếp** trong cùng một terminal Bash. Lượt demo dùng seed 5000. Khi robot hoàn thành sáu pha và kết quả đạt tiêu chí kiểm tra, chương trình in `DEMO_CHECK_OK`. Nếu máy đã cài môi trường và build sẵn trước đó, chuyển thẳng sang mục **Mở lại trong VS Code và terminal mới**.
 
 ## Môi trường
 
@@ -44,7 +44,7 @@ gz sim --help
 source "$HOME/auboi10_rl_venv/bin/activate"
 torch_cpu=$(grep -E '^torch==[^ ]+\+cpu$' requirements.txt || true)
 if [ -n "$torch_cpu" ]; then
-  python -m pip install --index-url https://download.pytorch.org/whl/cpu "$torch_cpu"
+  python -m pip install --index-url [https://download.pytorch.org/whl/cpu](https://download.pytorch.org/whl/cpu) "$torch_cpu"
 fi
 python -m pip install -r requirements.txt
 python -c "import rclpy, gymnasium, stable_baselines3, torch; print('IMPORT_OK')"
@@ -79,9 +79,37 @@ ros2 pkg executables aubo_student
 
 Đường dẫn package phải thuộc workspace vừa build. Danh sách executable phải có `run_policy` và `gazebo_adapter`.
 
+## Mở lại trong VS Code và terminal mới
+
+Sau khi đóng rồi mở lại VS Code hoặc tạo một terminal mới, các biến môi trường, venv và overlay ROS 2 trước đó không còn hiệu lực. Trong VS Code, đảm bảo cửa sổ đang kết nối **WSL: Ubuntu-24.04**, mở đúng thư mục gốc `auboi10_rl` và dùng terminal **Bash** (không dùng PowerShell).
+
+Chạy khối lệnh sau ở đầu mỗi terminal mới để nạp lại toàn bộ môi trường trước khi chạy demo, đánh giá hoặc huấn luyện:
+
+```bash
+if [ ! -f scripts/check_delivery.py ]; then
+  echo "Sai thư mục: hãy cd vào thư mục gốc auboi10_rl"
+else
+  source /opt/ros/jazzy/setup.bash &&
+  source "$HOME/auboi10_rl_venv/bin/activate" &&
+  export AUBO_PROJECT_DIR="$PWD" &&
+  export AUBO_REPRO_WS="${AUBO_PROJECT_DIR}_ros_ws" &&
+  source "$AUBO_REPRO_WS/install/setup.bash" &&
+  export ROS_DOMAIN_ID=75 &&
+  ros2 pkg prefix aubo_student
+fi
+```
+
+Terminal phải in đường dẫn `aubo_student` nằm trong `${PWD}_ros_ws`. Chỉ cần chạy lại mục **Chuẩn bị và build** nếu workspace chưa được build lần đầu hoặc vừa di chuyển thư mục repo. Trước buổi demo, có thể kiểm tra nhanh tính toàn vẹn bằng:
+
+```bash
+python -B scripts/check_delivery.py && python -B scripts/check_delivery.py --runtime
+```
+
+Nếu lần chạy trước bị tắt ngang khiến Gazebo còn chạy ngầm, dọn tiến trình cũ bằng `pkill -f "gz sim" || true` trước khi launch lại.
+
 ## Demo trực tiếp
 
-Chạy trong terminal đã build. Seed 5000 chọn một kịch bản đã đóng gói. Đường dẫn log có dấu thời gian để có thể chạy nhiều lần.
+Chạy trong terminal đã build hoặc đã nạp lại môi trường ở mục **Mở lại trong VS Code và terminal mới**. Seed 5000 chọn một kịch bản đã đóng gói. Đường dẫn log có dấu thời gian để có thể chạy nhiều lần.
 
 ```bash
 export ROS_DOMAIN_ID=75
@@ -94,7 +122,18 @@ python -B scripts/check_demo_run.py "$log" --seed 5000
 
 Quan sát hộp rời bàn, được chuyển tới đích, được nhả và nằm yên khi tay rút lên. Trình kiểm đọc log cùng `manifest.json` và `result.json` của lượt mới. Khi seed, checkpoint, sáu pha và kết quả cuối khớp, terminal in `DEMO_CHECK_OK` và số đo cuối. Có thể đổi seed ở cả lệnh launch và lệnh kiểm thành 5001 để demo kịch bản thứ hai.
 
-Node suy luận dùng các thông điệp ROS 2 như `JointState` trên `/joint_states`, `PoseStamped` cho pose hộp và `JointTrajectory` trên `/arm_controller/joint_trajectory`. Adapter chuyển dữ liệu và lệnh gắp giữa ROS 2 và Gazebo. Các topic ứng dụng như `/perception/object_pose` và `/gripper/command` dùng tên do dự án quy ước và kiểu thông điệp ROS chuẩn. Để kiểm tra trong lúc demo, mở terminal thứ hai, nạp ROS và cùng overlay, đặt `ROS_DOMAIN_ID=75`, rồi chạy `ros2 node list`, `ros2 topic list` và `ros2 control list_controllers`. Hai controller cần ở trạng thái `active` là `joint_state_broadcaster` và `arm_controller`.
+Node suy luận dùng các thông điệp ROS 2 như `JointState` trên `/joint_states`, `PoseStamped` cho pose hộp và `JointTrajectory` trên `/arm_controller/joint_trajectory`. Adapter chuyển dữ liệu và lệnh gắp giữa ROS 2 và Gazebo. Các topic ứng dụng như `/perception/object_pose` và `/gripper/command` dùng tên do dự án quy ước và kiểu thông điệp ROS chuẩn. Để kiểm tra trong lúc demo, mở một **terminal Bash thứ hai** tại gốc `auboi10_rl` và chạy khối sau:
+
+```bash
+source /opt/ros/jazzy/setup.bash &&
+source "${PWD}_ros_ws/install/setup.bash" &&
+export ROS_DOMAIN_ID=75 &&
+ros2 node list &&
+ros2 topic list &&
+ros2 control list_controllers
+```
+
+Hai controller cần ở trạng thái `active` là `joint_state_broadcaster` và `arm_controller`.
 
 Để xuất đồ thị phản hồi khớp từ đúng lượt PPO DR vừa kiểm, chạy lệnh dưới trong cùng terminal. Hai hình về chuyển động và khoảng cách tới giới hạn khớp được lưu trong thư mục kết quả của lượt demo. Gia tốc được ước lượng từ vận tốc theo timestamp trong từng chặng.
 
@@ -104,9 +143,9 @@ python -B scripts/check_demo_run.py "$log" --seed 5000 --plot-motion
 
 **Giao diện với cảm biến thực.** Node `run_policy` dùng đồng hồ hệ thống khi đặt `use_sim_time:=false`. Chế độ này tắt nhiễu và độ trễ nhân tạo, đồng thời vẫn kiểm tuổi mẫu, đồng bộ pose/khớp và trạng thái đầu gắp. Trong demo Gazebo, `use_sim_time:=true` giữ cấu hình cảm biến của kịch bản. Có thể đặt tham số node `simulate_sensor_effects:=false` để dùng quan sát trực tiếp trong mô phỏng. Phần cứng cần cung cấp các topic có timestamp cùng đồng hồ, metadata robot và TCP đã hiệu chuẩn. Bản bàn giao được kiểm trên Gazebo.
 
-## Quy trình đánh giá và huấn luyện
+## Tái lập đánh giá và huấn luyện
 
-Tại gốc repo, dùng terminal đã nạp venv, ROS, overlay và tạo `.runtime/source`. Lệnh sau đánh giá ba phương pháp trên một kịch bản và lưu kết quả của từng phương pháp.
+Tại gốc repo, dùng terminal đã nạp venv, ROS, overlay và tạo `.runtime/source` (nếu mở terminal mới trong VS Code, chạy trước khối lệnh ở mục **Mở lại trong VS Code và terminal mới**). Lệnh sau đánh giá ba phương pháp trên một kịch bản và lưu kết quả của từng phương pháp.
 
 ```bash
 python -m scripts.evaluate --mode randomized --seed 10000 --episodes 1 --source "$PWD/.runtime/source" --out runs/test/repro_one
@@ -123,7 +162,7 @@ python -m scripts.plot_results
 
 Bảng theo lượt ở `results/episodes.csv`, bảng tổng hợp ở `results/summary.csv`. Các hình nằm trong `docs/figures/evaluation/`. Hai hình về chuyển động được dựng từ bản ghi trạng thái khớp. Khi đọc lại dữ liệu từ máy khác, đường dẫn `run_dir` và `source_urdf` phải trỏ tới dữ liệu tương ứng. Đường cong tổng phần thưởng theo lượt dùng hai tệp `episodes.monitor.csv` của các phiên huấn luyện.
 
-Để thực hiện lại quá trình huấn luyện PPO với ngẫu nhiên hóa miền, dùng thư mục đầu ra mới.
+Để tái lập một phiên huấn luyện PPO với ngẫu nhiên hóa miền, dùng thư mục đầu ra mới.
 
 ```bash
 python -m scripts.train --mode train --steps 256 --seed 13000 --source "$PWD/.runtime/source" --out runs/repro_dr
